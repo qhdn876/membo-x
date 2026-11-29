@@ -35,9 +35,9 @@ The same page ships in four forms, all on [GitHub Releases](https://github.com/q
 | Form | Download | Best for |
 |---|---|---|
 | **Web version online** | [Open directly](https://qhdn876.github.io/membo-x/app/) | Any phone or desktop browser; "Add to Home Screen" works, offline-capable |
-| **Single-file HTML** | [MemboX-HTML-v1.0.11.html](https://github.com/qhdn876/membo-x/releases/download/v1.0.11/MemboX-HTML-v1.0.11.html) | Double-click to open in a browser; no dependencies, no server, easy to share as one file |
-| **Web / PWA bundle** | [MemboX-Web-PWA-v1.0.11.zip](https://github.com/qhdn876/membo-x/releases/download/v1.0.11/MemboX-Web-PWA-v1.0.11.zip) | Self-hosting on any static server; includes `manifest`, `sw.js`, icons, and `locales/` SEO metadata |
-| **Android APK** | [MemboX-v1.0.11.apk](https://github.com/qhdn876/membo-x/releases/download/v1.0.11/MemboX-v1.0.11.apk) | Android 7.0+, ~328 KB, release-signed |
+| **Single-file HTML** | [MemboX-HTML-v1.0.13.html](https://github.com/qhdn876/membo-x/releases/download/v1.0.13/MemboX-HTML-v1.0.13.html) | Double-click to open in a browser; no dependencies, no server, easy to share as one file |
+| **Web / PWA bundle** | [MemboX-Web-PWA-v1.0.13.zip](https://github.com/qhdn876/membo-x/releases/download/v1.0.13/MemboX-Web-PWA-v1.0.13.zip) | Self-hosting on any static server; includes `manifest`, `sw.js`, icons, and `locales/` SEO metadata |
+| **Android APK** | [MemboX-v1.0.13.apk](https://github.com/qhdn876/membo-x/releases/download/v1.0.13/MemboX-v1.0.13.apk) | Android 7.0+, ~350 KB, release-signed |
 
 ---
 

@@ -33,9 +33,9 @@ Membo X 是一款本地优先的记忆卡片工具。支持卡片翻转、左右
 | 形态 | 下载 | 适用 |
 |---|---|---|
 | **在线 Web 版** | [直接打开](https://qhdn876.github.io/membo-x/app/) | 手机 / 电脑浏览器，可「添加到主屏幕」当 App 用，支持离线 |
-| **单文件 HTML** | [MemboX-HTML-v1.0.11.html](https://github.com/qhdn876/membo-x/releases/download/v1.0.11/MemboX-HTML-v1.0.11.html) | 下载后双击用浏览器打开，零依赖、无需服务器、可直接分享文件 |
-| **Web / PWA 包** | [MemboX-Web-PWA-v1.0.11.zip](https://github.com/qhdn876/membo-x/releases/download/v1.0.11/MemboX-Web-PWA-v1.0.11.zip) | 想自己部署到静态托管；含 `manifest`、`sw.js`、图标与 `locales/` 多语言 SEO 配置 |
-| **Android APK** | [MemboX-v1.0.11.apk](https://github.com/qhdn876/membo-x/releases/download/v1.0.11/MemboX-v1.0.11.apk) | Android 7.0 及以上，约 328 KB，正式签名包 |
+| **单文件 HTML** | [MemboX-HTML-v1.0.13.html](https://github.com/qhdn876/membo-x/releases/download/v1.0.13/MemboX-HTML-v1.0.13.html) | 下载后双击用浏览器打开，零依赖、无需服务器、可直接分享文件 |
+| **Web / PWA 包** | [MemboX-Web-PWA-v1.0.13.zip](https://github.com/qhdn876/membo-x/releases/download/v1.0.13/MemboX-Web-PWA-v1.0.13.zip) | 想自己部署到静态托管；含 `manifest`、`sw.js`、图标与 `locales/` 多语言 SEO 配置 |
+| **Android APK** | [MemboX-v1.0.13.apk](https://github.com/qhdn876/membo-x/releases/download/v1.0.13/MemboX-v1.0.13.apk) | Android 7.0 及以上，约 350 KB，正式签名包 |
 
 
 
