@@ -15,14 +15,14 @@ DOCS = ROOT / "docs"
 DIST = WORKSPACE / "dist"
 SRC_HTML = pathlib.Path.home() / "Downloads" / "MEMORY-optimized.html"
 OUT = WORKSPACE / "site"
-VER = "v1.0.12"
+VER = "v1.0.13"
 
 APK_NAME = f"MemboX-{VER}.apk"
 HTML_NAME = f"MemboX-HTML-{VER}.html"
 ZIP_NAME = f"MemboX-Web-PWA-{VER}.zip"
 
-APK_SIZE = "348 KB"
-HTML_SIZE = "509 KB"
+APK_SIZE = "350 KB"
+HTML_SIZE = "515 KB"
 PACKAGE = "com.membo.app"
 
 # --------------------------------------------------------------------------

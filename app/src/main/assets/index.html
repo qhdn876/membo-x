@@ -2747,17 +2747,55 @@
   .uline input::placeholder,
   .uline textarea::placeholder { color: #c6cbd4; }
   .uline-rule { display: block; height: 2px; border-radius: 2px; background: #2f3a4d; }
-  .uline-label { display: block; font-size: 13px; color: #6b7280; margin-top: 9px; }
+  .uline-label { display: block; font-size: 13px; line-height: 1.75; color: #6b7280; margin-top: 9px; }
 
-  .batch-hint-row {
+  /* 批量导入的格式说明：左侧小箭头折叠，默认收起，点箭头展开 */
+  .batch-help-row {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin: 2px 0 14px;
-    font-size: 12px;
-    color: #8b93a1;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 8px 0 14px;
   }
+  .batch-help-toggle {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin: 2px 0 0 -5px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #b6bcc6;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+  .batch-help-toggle:active { background: #f1f2f5; color: #6b7280; }
+  .batch-help-toggle svg { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+  .batch-help-toggle.open svg { transform: rotate(90deg); }
+
+  .batch-help-body {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.24s ease, opacity 0.16s ease;
+  }
+  .batch-help-body.open { max-height: 220px; opacity: 1; }
+  .batch-help-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .batch-help-main .batch-copy-btn { align-self: flex-end; }
+  .batch-help-body .uline-label { margin-top: 0; }
+  .batch-sample { display: block; font-size: 12px; color: #9aa2ae; margin-top: 8px; }
+
   .batch-copy-btn {
     flex-shrink: 0;
     border: none;
@@ -2808,10 +2846,10 @@
   /* --- 批量录入：行号 + 无横线 --- */
   .line-editor { display: flex; align-items: flex-start; gap: 10px; }
   .line-nums {
-    width: 20px;
+    width: 22px;
     flex-shrink: 0;
     text-align: right;
-    font-size: 15px;
+    font-size: 13px;
     line-height: 24px;
     color: #c2c8d2;
     white-space: pre;
@@ -3696,16 +3734,25 @@
     </div>
 
     <div class="deck-pane" id="paneBatch">
-      <div class="uline" style="margin-bottom:6px;">
+      <div class="uline" style="margin-bottom:0;">
         <div class="line-editor">
           <div class="line-nums" id="batchLineNums">1</div>
           <textarea id="inpBatch" rows="4" wrap="off" placeholder="请输入文字"></textarea>
         </div>
-        <span class="uline-label">每行用 | 符号分隔，可用 ==文字== 实现高亮</span>
       </div>
-      <div class="batch-hint-row">
-        <span>示例：apple | 苹果</span>
-        <button class="batch-copy-btn" id="btnCopyAiTemplate">复制 AI 生成模板</button>
+      <div class="batch-help-row">
+        <button class="batch-help-toggle" id="btnBatchHelp" aria-expanded="false" aria-label="格式说明" title="格式说明">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 5 16 12 9 19"/>
+          </svg>
+        </button>
+        <div class="batch-help-main">
+          <button class="batch-copy-btn" id="btnCopyAiTemplate">复制 AI 生成模板</button>
+          <div class="batch-help-body" id="batchHelpBody">
+            <span class="uline-label">默认每行一个词条，用 | 划分正反两面<br>高亮用 ==内容== 包裹<br>一个词条需多行时，用 ;;; 单独一行分割</span>
+            <span class="batch-sample">示例：apple | 苹果</span>
+          </div>
+        </div>
       </div>
       <div class="deck-add-actions">
         <button class="text-btn" id="btnBackSingle">单个录入</button>
@@ -6891,8 +6938,11 @@
      1. 常量 / 默认数据
      ========================================================= */
   const AI_TEMPLATE = [
-    '按下面格式输出记忆卡片，每行一条，正面与背面用 | 分隔，如有重点可用 ==包裹== 实现高亮',
-    '（示例：english | 英语）'
+    '按下面格式输出记忆卡片，直接输出纯文本，不要用代码块包裹：',
+    '1. 先询问用户哪些内容需要高亮标注，没有就写无；高亮用 ==内容== 包裹。',
+    '2. 默认每行一个词条。',
+    '3. 用 | 划分正反两面，例如：apple|苹果',
+    '4. 一个词条需要多行时，用 ;;; 单独一行与其他词条分割。'
   ].join('\n');
 
   function copyToClipboard(text) {
@@ -7880,6 +7930,39 @@
     btnRestartAll.onclick = () => startRound(activeSetId);
   }
 
+  // 卡片文字自动缩字：内容超高时二分出能放下的最大字号，最低到基准的 45%。
+  // 用 stage 的高度做判据（它不随 spacer 伸缩），避免多缩一档留一片空白。
+  function fitCardText(el) {
+    if (!el || !el.parentElement) return;
+    const stage = el.parentElement;
+    const avail = stage.clientHeight;
+    if (!avail || !el.clientHeight) return;
+    const base = Number(state.settings.fontSize) || 30;
+    el.style.fontSize = base + 'px';
+    if (el.scrollHeight <= avail + 1) return;
+    const min = Math.max(12, Math.round(base * 0.45));
+    let lo = min;
+    let hi = base;
+    let best = min;
+    el.style.fontSize = min + 'px';
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      el.style.fontSize = mid + 'px';
+      if (el.scrollHeight <= avail + 1) {
+        best = mid;
+        lo = mid + 1;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    el.style.fontSize = best + 'px';
+  }
+
+  function refitCardTexts() {
+    fitCardText(textFront);
+    fitCardText(textBack);
+  }
+
   function renderCard() {
     resetCardVisual();
     cardFlipper.classList.remove('flipped');
@@ -7908,6 +7991,8 @@
     document.querySelectorAll('#faceFront .btn-star, #faceBack .btn-star').forEach((b) => {
       b.classList.toggle('starred', !!card.fav);
     });
+
+    refitCardTexts();
   }
 
   function startRound(setId, onlyIds) {
@@ -8389,26 +8474,19 @@
   function importBatch() {
     const set = state.sets.find((s) => s.id === activeSetId);
     if (!set) return;
-    const raw = $('inpBatch').value;
-    const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    if (!lines.length) {
+    const items = parseBatchInput($('inpBatch').value);
+    if (!items.length) {
       toast('没有可导入的内容');
       return;
     }
-    let n = 0;
-    lines.forEach((line) => {
-      const parts = line.split(/\s*[|\t]\s*/);
-      const term = (parts[0] || '').trim();
-      const def = (parts.slice(1).join(' | ') || '').trim();
-      if (!term && !def) return;
-      set.cards.push({ id: uid('c'), term: term || def, def: def, fav: false, hidden: false });
-      n++;
+    items.forEach((it) => {
+      set.cards.push({ id: uid('c'), term: it.term, def: it.def, fav: false, hidden: false });
     });
     $('inpBatch').value = '';
     syncLineNums($('inpBatch'), $('batchLineNums'));
     showDeckPane('single');
     refreshAfterDeckChange();
-    toast('已导入 ' + n + ' 条');
+    toast('已导入 ' + items.length + ' 条');
   }
 
   /* =========================================================
@@ -8701,15 +8779,82 @@
   }
 
   /* 批量录入行号同步 */
+  // 卡片分隔符：三个以上分号。分号不是 Markdown 特殊字符，AI 端渲染时不会被吃掉。
+  // 减号三连仍然认，只是兼容旧内容；--- 在 Markdown 里是分割线，所以不再推荐。
+  // 全角分号 ；也接受，中文输入法下打出来就是它。
+  const BATCH_SEP_TEST = /^\s*(?:[;；]{3,}|-{3,})\s*$/;
+  const BATCH_SEP_SPLIT = /^\s*(?:[;；]{3,}|-{3,})\s*$/m;
+
+  // 批量输入的行号列改成"卡片组号"：同一张卡的续行显示同一个数字，
+  // 分隔线位置显示横杠，空行留白，方便一眼看出分组对不对
+  function batchGroups(raw) {
+    const text = String(raw || '');
+    const hasSep = BATCH_SEP_SPLIT.test(text);
+    const lines = text.split(/\r?\n/);
+    let group = 0;
+    let fresh = true;
+    return lines.map((line) => {
+      if (BATCH_SEP_TEST.test(line)) {
+        fresh = true;
+        return '—';
+      }
+      if (!line.trim()) {
+        fresh = true;
+        return '';
+      }
+      if (!hasSep) {
+        group += 1;
+        return String(group);
+      }
+      if (fresh) {
+        group += 1;
+        fresh = false;
+      }
+      return String(group);
+    });
+  }
+
+  // 批量导入解析：出现过 --- 就按块切分（块内可以任意多行），
+  // 一次都没有就退回"每行一张卡"，老习惯不受影响
+  function parseBatchInput(raw) {
+    const text = String(raw || '');
+    const hasSep = BATCH_SEP_SPLIT.test(text);
+    const out = [];
+    if (!hasSep) {
+      text.split(/\r?\n/).forEach((line) => {
+        const s = line.trim();
+        if (!s) return;
+        const parts = s.split(/\s*[|\t]\s*/);
+        const term = (parts[0] || '').trim();
+        const def = (parts.slice(1).join(' | ') || '').trim();
+        if (!term && !def) return;
+        out.push({ term: term || def, def: def });
+      });
+      return out;
+    }
+    text.split(BATCH_SEP_SPLIT).forEach((block) => {
+      const body = block.replace(/^\s+|\s+$/g, '');
+      if (!body) return;
+      const m = body.match(/[|\t]/);
+      if (!m) {
+        out.push({ term: body, def: '' });
+        return;
+      }
+      const i = m.index;
+      const term = body.slice(0, i).trim();
+      const def = body.slice(i + 1).trim();
+      if (!term && !def) return;
+      out.push({ term: term || def, def: def });
+    });
+    return out;
+  }
+
   function syncLineNums(ta, nums) {
     if (!ta || !nums) return;
     // 随内容增高（4 行起步，最高 216px 后自行滚动）
     ta.style.height = 'auto';
     ta.style.height = Math.max(96, Math.min(ta.scrollHeight, 216)) + 'px';
-    const n = ta.value ? ta.value.split('\n').length : 1;
-    let out = '';
-    for (let i = 1; i <= n; i++) out += (i > 1 ? '\n' : '') + i;
-    nums.textContent = out;
+    nums.textContent = batchGroups(ta.value).join('\n');
     nums.scrollTop = ta.scrollTop;
   }
 
@@ -8989,8 +9134,14 @@
       state.settings.fontSize = Number(e.target.value);
       $('fontSizeVal').textContent = state.settings.fontSize;
       document.documentElement.style.setProperty('--card-font-size', state.settings.fontSize + 'px');
+      refitCardTexts();
     });
     $('rangeFontSize').addEventListener('change', saveState);
+
+    // 屏幕旋转或窗口尺寸变化后，卡片可用高度变了需要重新算字号
+    window.addEventListener('resize', () => {
+      if ($('viewStudy').classList.contains('active')) refitCardTexts();
+    });
 
     $('rangeTextPos').addEventListener('input', (e) => {
       const v = Number(e.target.value);
@@ -9155,6 +9306,15 @@
       btn.classList.add('spin');
       refreshStudyOrder();
     });
+    $('btnBatchHelp').addEventListener('click', () => {
+      const btn = $('btnBatchHelp');
+      const body = $('batchHelpBody');
+      const open = !body.classList.contains('open');
+      body.classList.toggle('open', open);
+      btn.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
     $('btnCopyAiTemplate').addEventListener('click', () => {
       copyToClipboard(AI_TEMPLATE).then((ok) => {
         toast(ok ? '模板已复制，粘给 AI 即可' : '复制失败，请手动长按选择文本');
